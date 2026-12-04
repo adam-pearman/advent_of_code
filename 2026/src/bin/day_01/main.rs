@@ -58,12 +58,12 @@ mod tests {
     ";
 
     #[test]
-    fn example_part1() {
+    fn part1_example() {
         assert_eq!(solve(EXAMPLE, Order::MostCommon), 186276);
     }
 
     #[test]
-    fn example_part2() {
+    fn part2_example() {
         assert_eq!(solve(EXAMPLE, Order::LeastCommon), 193050);
     }
 }

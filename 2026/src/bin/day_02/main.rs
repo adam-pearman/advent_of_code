@@ -36,18 +36,42 @@ mod tests {
     use super::*;
 
     #[test]
-    fn example_part1() {
+    fn part1_example_1() {
         assert_eq!(part1("obbvb"), 16);
+    }
+
+    #[test]
+    fn part1_example_2() {
         assert_eq!(part1("roygbv"), 11);
+    }
+
+    #[test]
+    fn part1_example_3() {
         assert_eq!(part1("vbgyor"), 30);
+    }
+
+    #[test]
+    fn part1_example_4() {
         assert_eq!(part1("vvvvvv"), 35);
     }
 
     #[test]
-    fn example_part2() {
+    fn part2_example_1() {
         assert_eq!(part2("rybryb"), 32);
+    }
+
+    #[test]
+    fn part2_example_2() {
         assert_eq!(part2("vrvbvg"), 33);
+    }
+
+    #[test]
+    fn part2_example_3() {
         assert_eq!(part2("groovyyoyo"), 55);
+    }
+
+    #[test]
+    fn part2_example_4() {
         assert_eq!(part2("roygbvroygbvroygbv"), 103);
     }
 }
