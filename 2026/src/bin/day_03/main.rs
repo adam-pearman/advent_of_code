@@ -1,6 +1,8 @@
 use std::collections::HashSet;
 
-fn parse_grid(input: &str) -> HashSet<(i32, i32)> {
+type Point = (i32, i32);
+
+fn parse_grid(input: &str) -> HashSet<Point> {
     input
         .lines()
         .enumerate()
@@ -13,20 +15,20 @@ fn parse_grid(input: &str) -> HashSet<(i32, i32)> {
         .collect()
 }
 
-fn is_square((r, c): (i32, i32), len: i32, grid: &HashSet<(i32, i32)>) -> bool {
+fn is_square((r, c): Point, len: i32, grid: &HashSet<Point>) -> bool {
     grid.contains(&(r, c + len))
         && grid.contains(&(r + len, c + len))
         && grid.contains(&(r + len, c))
 }
 
-fn completes_square(
-    (r1, c1): (i32, i32),
-    (r2, c2): (i32, i32),
-    grid: &HashSet<(i32, i32)>,
-) -> bool {
+fn completes_square((r1, c1): Point, (r2, c2): Point, grid: &HashSet<Point>) -> bool {
     let dr = r2 - r1;
     let dc = c2 - c1;
 
+    // Treat a -> b as one edge of a square, then turn 90° to find the other
+    // two corners. Walking round a square gives four edges, and exactly one
+    // of them points down and not left (dr > 0, dc >= 0). Accepting only
+    // that direction counts each square once. This also rules out a == b.
     if dr <= 0 || dc < 0 {
         return false;
     }
@@ -40,13 +42,13 @@ fn completes_square(
 }
 
 fn part1(input: &str) -> usize {
-    let row_count = input.lines().count();
+    let row_count = input.lines().count() as i32;
     let grid = parse_grid(input);
 
     grid.iter()
         .map(|&cell| {
             (1..row_count)
-                .filter(|&len| is_square(cell, len as i32, &grid))
+                .filter(|&len| is_square(cell, len, &grid))
                 .count()
         })
         .sum()
@@ -54,21 +56,11 @@ fn part1(input: &str) -> usize {
 
 fn part2(input: &str) -> usize {
     let grid = parse_grid(input);
-    let mut count = 0_usize;
 
-    for &a in &grid {
-        for &b in &grid {
-            if a == b {
-                continue;
-            }
-
-            if completes_square(a, b, &grid) {
-                count += 1;
-            }
-        }
-    }
-
-    count
+    grid.iter()
+        .flat_map(|&a| grid.iter().map(move |&b| (a, b)))
+        .filter(|&(a, b)| completes_square(a, b, &grid))
+        .count()
 }
 
 fn main() {
@@ -82,46 +74,55 @@ mod tests {
     use super::*;
 
     #[test]
-    fn example_part1() {
-        let example_1 = "\
+    fn part1_example_1() {
+        let example = "\
 #.###
 .##.#
 ##.##
 .#.#.
 .##.#";
 
-        assert_eq!(part1(example_1), 1);
+        assert_eq!(part1(example), 1);
+    }
 
-        let example_2 = "\
+    #[test]
+    fn part1_example_2() {
+        let example = "\
 .##..
 .##.#
 .....
 #.##.
 ..##.";
 
-        assert_eq!(part1(example_2), 2);
+        assert_eq!(part1(example), 2);
+    }
 
-        let example_3 = "\
+    #[test]
+    fn part1_example_3() {
+        let example = "\
 #.#.#
 .....
 #.#.#
 .....
 #.#.#";
-        assert_eq!(part1(example_3), 5);
+        assert_eq!(part1(example), 5);
+    }
 
-        let example_4 = "\
+    #[test]
+    fn part1_example_4() {
+        let example = "\
 #####
 #####
 #####
 #####
 #####";
 
-        assert_eq!(part1(example_4), 30);
+        assert_eq!(part1(example), 30);
     }
 
     #[test]
-    fn example_part2() {
-        let example_1 = "\
+    fn part2_example_1() {
+        let example = "\
 ....#..
 .......
 #......
@@ -130,9 +131,12 @@ mod tests {
 .......
 ..#....";
 
-        assert_eq!(part2(example_1), 1);
+        assert_eq!(part2(example), 1);
+    }
 
-        let example_2 = "\
+    #[test]
+    fn part2_example_2() {
+        let example = "\
 ..#....
 ....#..
 .#....#
@@ -141,17 +145,23 @@ mod tests {
 ..#....
 ....#..";
 
-        assert_eq!(part2(example_2), 6);
+        assert_eq!(part2(example), 6);
+    }
 
-        let example_3 = "\
+    #[test]
+    fn part2_example_3() {
+        let example = "\
 #.###
 .##.#
 ##.##
 .#.#.
 .##.#";
-        assert_eq!(part2(example_3), 5);
+        assert_eq!(part2(example), 5);
+    }
 
-        let example_4 = "\
+    #[test]
+    fn part2_example_4() {
+        let example = "\
 #######
 #######
 #######
@@ -160,6 +170,6 @@ mod tests {
 #######
 #######";
 
-        assert_eq!(part2(example_4), 196);
+        assert_eq!(part2(example), 196);
     }
 }
